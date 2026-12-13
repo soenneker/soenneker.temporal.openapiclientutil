@@ -18,9 +18,10 @@ public sealed class TemporalOpenApiClientUtil : ITemporalOpenApiClientUtil
 
     public TemporalOpenApiClientUtil(ITemporalOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<TemporalOpenApiClient>(async token =>
+        _client = new AsyncSingleton<TemporalOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (ITemporalOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
