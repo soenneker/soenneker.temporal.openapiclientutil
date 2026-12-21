@@ -14,6 +14,7 @@ namespace Soenneker.Temporal.OpenApiClientUtil;
 /// <inheritdoc cref="ITemporalOpenApiClientUtil" />
 public sealed class TemporalOpenApiClientUtil : ITemporalOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<TemporalOpenApiClient> _client;
 
     public TemporalOpenApiClientUtil(ITemporalOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class TemporalOpenApiClientUtil : ITemporalOpenApiClientUtil
             var clientProvider = (ITemporalOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new TemporalOpenApiClient(requestAdapter);
         });
